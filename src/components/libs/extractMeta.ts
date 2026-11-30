@@ -2,6 +2,22 @@ import { NextResponse } from "next/server";
 
 type CheerioAPI = import("cheerio").CheerioAPI;
 
+// ふだんの取得で送るヘッダー（これまでと同じ）
+const DEFAULT_HEADERS = {
+  "user-agent":
+    "Mozilla/5.0 (compatible; MetaFetcher/1.0; +https://example.com)",
+  accept: "text/html,application/xhtml+xml",
+};
+
+// 403 で断られたときに 1 回だけ使う、一般的なブラウザ（Chrome）と同じヘッダー
+const BROWSER_HEADERS = {
+  "user-agent":
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  accept:
+    "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+  "accept-language": "ja,en-US;q=0.9,en;q=0.8",
+};
+
 async function tryYoutubeOEmbed(url: URL) {
   // youtube.com と短縮URL（youtu.be）は、重いHTMLを読まずに oEmbed で取得する
   if (!url.hostname.includes("youtube.com") && url.hostname !== "youtu.be") {
@@ -75,19 +91,26 @@ export async function extractMetaFromUrl(url: string) {
   }
 
   // タイムアウト付き fetch 8sで中断（abort）
+  // ※取り直す場合も、2回合わせて 8 秒まで
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), 8000);
 
   // HTMLからmeta情報を抽出
-  const res = await fetch(target.toString(), {
-    signal: controller.signal,
-    headers: {
-      "user-agent":
-        "Mozilla/5.0 (compatible; MetaFetcher/1.0; +https://example.com)",
-      accept: "text/html,application/xhtml+xml",
-    },
-    redirect: "follow",
-  });
+  const fetchHtml = (headers: Record<string, string>) =>
+    fetch(target.toString(), {
+      signal: controller.signal,
+      headers,
+      redirect: "follow",
+    });
+
+  let res = await fetchHtml(DEFAULT_HEADERS);
+
+  // サーバーからのボットらしいアクセスを 403（拒否）で返すサイトがある（例：www.goldwin.co.jp）。
+  // その場合だけ、一般的なブラウザと同じ名乗りで 1 回だけ取り直す
+  if (res.status === 403) {
+    await res.body?.cancel(); // 1回目の中身は使わないので読み捨てる
+    res = await fetchHtml(BROWSER_HEADERS);
+  }
 
   clearTimeout(id);
 
