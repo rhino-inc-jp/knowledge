@@ -195,8 +195,11 @@ const Article = ({
       <h4 className={`${styles.articleTtl}`}>
         {title?.length > 0 ? title : metaTitle}
       </h4>
+      {/* 説明文：外枠（PC の縦線・上下中央そろえ）と、3行で切る中の文字を分ける */}
       <p className={styles.articleDesc}>
-        {description?.length > 0 ? description : metaDescription}
+        <span className={styles.articleDescText}>
+          {description?.length > 0 ? description : metaDescription}
+        </span>
       </p>
 
       <p className={styles.articleDateList}>
