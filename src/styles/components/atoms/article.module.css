@@ -153,12 +153,17 @@
   font-size: 10px;
   line-height: 1.5;
   margin-top: 16px;
+}
 
-  /* テキスト、3行でクランプ */
+/* テキスト、3行でクランプ（スマホ・PC 共通）
+   ※外枠の .articleDesc は PC で縦線と上下中央そろえに使うため、3行で切るのは中の文字で行う */
+.articleDescText{
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
+  /* 長い英単語・URL が枠からはみ出さないように折り返す */
+  overflow-wrap: anywhere;
 }
 @media (min-width: 768px) {
   .articleDesc{
