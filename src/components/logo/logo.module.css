@@ -1,5 +1,5 @@
 /* ==========================================================================
-   左上のロゴ（ページを開くたびに16案から切り替わる）
+   左上のロゴ（ページを開くたびに17案から切り替わる）
    - どの案も「最終形」を基本の見た目にして、.play が付いたときだけ動く
    - 動きを減らす設定の人には、動かさずに最終形を表示
    - 比較ページ（Claude の Artifact「Nowledge ロゴ案」）と同じ内容
@@ -303,6 +303,180 @@
   100% { opacity: 1; clip-path: inset(0 0); transform: none; }
 }
 @keyframes p18sub { from { opacity: 0; transform: translateY(-0.3em); } }
+
+/* P19 卵（ドラマのオープニング映像とタイトルロゴを参考）
+   黒い台の上の白い卵に上からひびが入り、ぱかっと割れて黄身が出る → 黄身の光の中からロゴが現れる（約2.4秒）
+   最終形は、細かい網目のある黒い板に、縦長の白い大文字「NOWLEDGƎ」と赤い「ナレッジ」 */
+.p19 .scene {
+  position: relative; height: calc(var(--W) * 0.25); overflow: hidden;
+  background:
+    /* 上からのスポットライト */
+    radial-gradient(ellipse 55% 95% at 50% 0%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 70%),
+    /* 細かい網目（参考のタイトルロゴの背景） */
+    radial-gradient(rgba(255, 255, 255, 0.06) 0.45px, rgba(255, 255, 255, 0) 0.8px) 0 0 / 2.5px 2.5px,
+    #0b0b0c;
+}
+
+/* ---- 最終形：ロゴ ---- */
+.p19 .title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.p19 .word { font-family: var(--logo-font-roman), "Times New Roman", serif; font-weight: 400; letter-spacing: 0.06em; }
+/* 文字を縦に引き伸ばして、細長いタイトル文字にする（横幅は data-fit で合わせる） */
+.p19 .tall { display: inline-flex; align-items: center; transform: translateY(0.04em) scaleY(1.6); }
+/* 白い文字に、下へいくほど少し銀色がかった陰影 */
+.p19 .g {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f4f1 50%, #c3c0bb 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* 最後の E は左右反転（ひらいた側が「ナレッジ」を向く） */
+.p19 .rev { display: inline-block; transform: scaleX(-1); letter-spacing: 0; }
+/* 赤い小さなカタカナ（縦の引き伸ばしは打ち消す） */
+.p19 .kana {
+  display: inline-block; margin: 0 0.22em 0 0.06em;
+  font: 400 0.3em / 1 var(--logo-font-kana), "Hiragino Sans", sans-serif;
+  letter-spacing: 0.02em; color: #c8161d; transform: scaleY(0.625);
+}
+
+/* ---- 卵（最終形では見えない） ---- */
+.p19 .floor {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 36%; opacity: 0;
+  background: linear-gradient(180deg, rgba(34, 34, 38, 0) 0%, #1e1e21 22%, #141416 100%);
+}
+.p19 .glow {
+  position: absolute; left: 50%; bottom: calc(var(--W) * -0.06); width: calc(var(--W) * 0.44); height: calc(var(--W) * 0.26);
+  margin-left: calc(var(--W) * -0.22); opacity: 0; transform-origin: 50% 70%;
+  background: radial-gradient(closest-side, rgba(255, 198, 70, 0.8), rgba(255, 150, 20, 0.28) 55%, rgba(255, 140, 0, 0));
+}
+.p19 .egg {
+  position: absolute; left: 50%; bottom: calc(var(--W) * 0.026);
+  width: calc(var(--W) * 0.155); height: calc(var(--W) * 0.2108); margin-left: calc(var(--W) * -0.0775);
+  opacity: 0; transform-origin: 50% 100%;
+}
+/* 卵の下の影 */
+.p19 .egg::before {
+  content: ""; position: absolute; left: -12%; right: -12%; bottom: -7%; height: 16%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0));
+}
+.p19 .shell, .p19 .whole, .p19 .crack { position: absolute; inset: 0; }
+/* 割れるときの回転の中心（左の殻は左下、右の殻は右下） */
+.p19 .shellL { transform-origin: 16% 97%; }
+.p19 .shellR { transform-origin: 84% 97%; }
+.p19 .inner, .p19 .rim, .p19 .leak { opacity: 0; }
+.p19 .yolk {
+  position: absolute; left: 2%; width: 96%; bottom: -3%; height: 27%; border-radius: 50%; opacity: 0;
+  transform-origin: 50% 100%;
+  background: radial-gradient(ellipse 70% 80% at 42% 28%, #fff7c9 0%, #ffd84a 16%, #f7a800 46%, #cf6d00 78%, #8f4100 100%);
+  box-shadow: 0 0 calc(var(--W) * 0.02) rgba(255, 170, 30, 0.55);
+}
+/* 黄身のつや */
+.p19 .yolk::after {
+  content: ""; position: absolute; left: 24%; top: 14%; width: 24%; height: 28%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
+}
+
+/* ---- 動き（全体 2.4秒。% は 2.4秒のうちの位置。1% ≒ 0.024秒） ---- */
+.p19.play .scene { animation: p19fade 2.4s linear backwards; }
+.p19.play .floor { animation: p19floor 2.4s linear backwards; }
+.p19.play .egg { animation: p19egg 2.4s linear backwards; }
+.p19.play .egg::before { animation: p19shadow 2.4s linear backwards; }
+.p19.play .whole { animation: p19whole 2.4s linear backwards; }
+.p19.play .crack { animation: p19crack 2.4s linear backwards; }
+.p19.play .leak { animation: p19leak 2.4s linear backwards; }
+.p19.play .shellL { animation: p19shellL 2.4s linear backwards; }
+.p19.play .shellR { animation: p19shellR 2.4s linear backwards; }
+.p19.play .inner, .p19.play .rim { animation: p19inner 2.4s linear backwards; }
+.p19.play .yolk { animation: p19yolk 2.4s linear backwards; }
+.p19.play .glow { animation: p19glow 2.4s linear backwards; }
+.p19.play .title { animation: p19title 2.4s linear backwards; }
+.p19.play .kana { animation: p19kana 2.4s linear backwards; }
+.p19.play .sub { animation: p19sub 0.4s 2.1s ease-out backwards; }
+
+/* 黒い板が現れる */
+@keyframes p19fade { 0% { opacity: 0; } 6%, 100% { opacity: 1; } }
+/* 卵が置かれた台（ロゴが出るころに消える） */
+@keyframes p19floor { 0%, 62% { opacity: 1; } 84%, 100% { opacity: 0; } }
+/* 卵：ひびが進むたびに小さく揺れる */
+@keyframes p19egg {
+  0% { opacity: 1; transform: rotate(0deg); }
+  27% { transform: rotate(0deg); }
+  29% { transform: rotate(-2deg); }
+  31% { transform: rotate(1.5deg); }
+  33% { transform: rotate(0deg); }
+  42% { transform: rotate(0deg); }
+  44% { transform: rotate(2.5deg); }
+  46% { transform: rotate(-2deg); }
+  48% { transform: rotate(1deg); }
+  50% { transform: rotate(0deg); }
+  99.9% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(0deg); }
+}
+/* ひび：上から少しずつ下へ伸びる（揺れるたびに進む）→ 割れた瞬間に消える */
+@keyframes p19crack {
+  0%, 9% { opacity: 1; clip-path: inset(0 0 100% 0); }
+  27% { clip-path: inset(0 0 82% 0); }
+  31% { clip-path: inset(0 0 60% 0); }
+  42% { clip-path: inset(0 0 48% 0); }
+  46% { clip-path: inset(0 0 12% 0); }
+  50% { clip-path: inset(0 0 0 0); }
+  50.9% { opacity: 1; clip-path: inset(0 0 0 0); }
+  51%, 100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}
+/* 割れる前の卵：割れた瞬間に、左右2つの殻と入れ替わる */
+@keyframes p19whole { 0%, 50.9% { opacity: 1; } 51%, 100% { opacity: 0; } }
+/* 卵の下の影：殻が倒れて消えるころに薄くなる */
+@keyframes p19shadow { 0%, 60% { opacity: 1; } 78%, 100% { opacity: 0; } }
+/* ひびのすき間から、黄身の光がもれる */
+@keyframes p19leak { 0%, 40% { opacity: 0; } 50%, 100% { opacity: 0.85; } }
+/* 殻：ぱかっと左右に倒れる（参考映像の、割れたあとの殻の向き）→ 下へ落ちて消える */
+@keyframes p19shellL {
+  0%, 51% { opacity: 1; transform: translate(0, 0) rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+  58% { transform: translate(-10%, 3%) rotate(-58deg); }
+  65% { opacity: 1; transform: translate(-14%, 5%) rotate(-64deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  77%, 100% { opacity: 0; transform: translate(-34%, 55%) rotate(-82deg); }
+}
+@keyframes p19shellR {
+  0%, 51% { opacity: 1; transform: translate(0, 0) rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+  58% { transform: translate(10%, 3%) rotate(50deg); }
+  65% { opacity: 1; transform: translate(14%, 5%) rotate(56deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  77%, 100% { opacity: 0; transform: translate(34%, 55%) rotate(78deg); }
+}
+/* 割れたあとに見える、殻の内側と割れ口の縁 */
+@keyframes p19inner { 0%, 51% { opacity: 0; } 56%, 100% { opacity: 1; } }
+/* 黄身：割れると同時にぷるんと出る → 光って溶ける */
+@keyframes p19yolk {
+  0%, 51% { opacity: 0; transform: scale(0.5, 0.3); filter: brightness(1); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  56% { opacity: 1; transform: scale(1.1, 0.85); }
+  60% { transform: scale(0.95, 1.1); }
+  64% { transform: scale(1, 1); filter: brightness(1); }
+  71% { opacity: 1; transform: scale(1.05, 1.05); filter: brightness(1.25); animation-timing-function: ease-in; }
+  82%, 100% { opacity: 0; transform: scale(1.7, 0.4); filter: brightness(1.8); }
+}
+/* 黄身の光が左右に広がり、その中からロゴが出る */
+@keyframes p19glow {
+  0%, 52% { opacity: 0; transform: scale(0.3, 0.3); }
+  62% { opacity: 0.9; transform: scale(1, 1); }
+  76% { opacity: 0.75; transform: scale(3.2, 1.3); }
+  100% { opacity: 0; transform: scale(4, 1.2); }
+}
+/* ロゴ：黄身のあたりから少しせり上がりながら、中央から左右へ広がって現れる。金色の光をまとって出て、白に落ち着く */
+@keyframes p19title {
+  0%, 63% {
+    opacity: 0; clip-path: inset(0 50% 0 50%); transform: translateY(12%);
+    filter: drop-shadow(0 0 calc(var(--W) * 0.012) rgba(255, 190, 60, 0.95)) brightness(1.25);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  65% { opacity: 1; }
+  84% { clip-path: inset(0 0 0 0); transform: translateY(0); }
+  100% {
+    opacity: 1; clip-path: inset(0 0 0 0); transform: translateY(0);
+    filter: drop-shadow(0 0 0 rgba(255, 190, 60, 0)) brightness(1);
+  }
+}
+/* 赤い「ナレッジ」：最後に、はんこのようにぽんと押される */
+@keyframes p19kana {
+  0%, 82% { opacity: 0; scale: 1.8; animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1); }
+  90%, 100% { opacity: 1; scale: 1; }
+}
+@keyframes p19sub { from { opacity: 0; transform: translateY(-0.3em); } }
 
 /* 動きを減らす設定の人には、動かさずに最終形を表示 */
 @media (prefers-reduced-motion: reduce) {

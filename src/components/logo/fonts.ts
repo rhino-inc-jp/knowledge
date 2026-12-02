@@ -8,10 +8,12 @@
 import {
   Alfa_Slab_One,
   Archivo_Black,
+  Cinzel,
   Corben,
   Fredoka,
   IBM_Plex_Mono,
   Playfair_Display,
+  Yusei_Magic,
 } from "next/font/google";
 
 export const alfaSlab = Alfa_Slab_One({
@@ -58,6 +60,22 @@ export const corben = Corben({
   variable: "--logo-font-sticker",
 });
 
+// P19 卵：ドラマのタイトルロゴのような、細くて品のあるローマ字の大文字（碑文の文字が元になった書体）
+export const cinzel = Cinzel({
+  weight: "400",
+  subsets: ["latin"],
+  preload: false,
+  variable: "--logo-font-roman",
+});
+
+// P19 卵：赤い「ナレッジ」の手書き風の文字（日本語の書体。使う4文字を含む部分だけがダウンロードされる）
+export const yuseiMagic = Yusei_Magic({
+  weight: "400",
+  subsets: ["latin"],
+  preload: false,
+  variable: "--logo-font-kana",
+});
+
 // ロゴの外枠に付けるクラス（書体の変数を定義するだけ。使わない書体はダウンロードされない）
 export const logoFontVariables = [
   alfaSlab.variable,
@@ -66,4 +84,6 @@ export const logoFontVariables = [
   playfairItalic.variable,
   plexMono.variable,
   corben.variable,
+  cinzel.variable,
+  yuseiMagic.variable,
 ].join(" ");

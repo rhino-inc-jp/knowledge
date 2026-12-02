@@ -1,5 +1,5 @@
 /**
- * 左上ロゴの案の定義（16案。P06・P16 は検証の結果外した。番号は振り直さない）
+ * 左上ロゴの案の定義（17案。P06・P16 は検証の結果外した。番号は振り直さない）
  *
  * - render：表示する中身（最終形）。動きは logo.module.css の .play で付く
  * - fit：data-fit を付けた要素は、ロゴの横幅 × その値 に収まるよう文字の大きさを合わせる
@@ -10,7 +10,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import styles from "./logo.module.css";
 import { LOGO_LETTERS, LOGO_SUB, LOGO_VIEWBOX } from "./logoPaths";
-import { alfaSlab, archivoBlack, corben, fredoka, playfairItalic, plexMono } from "./fonts";
+import { alfaSlab, archivoBlack, cinzel, corben, fredoka, playfairItalic, plexMono, yuseiMagic } from "./fonts";
 
 export type LogoContext = {
   uid: string; // SVG の id が重ならないための文字列
@@ -20,7 +20,7 @@ export type LogoContext = {
 };
 
 export type LogoPattern = {
-  id: string; // p01〜p18（URL の ?logo=p07 で指定できる。p06・p16 は欠番）
+  id: string; // p01〜p19（URL の ?logo=p07 で指定できる。p06・p16 は欠番）
   name: string;
   className: string;
   full?: boolean; // true：下の「Case Study Sharing by Rhino inc.」も中身に含む（今のロゴをそのまま使う案）
@@ -43,6 +43,8 @@ const ROUND = font("700", fredoka.style.fontFamily);
 const ITALIC = font("italic 900", playfairItalic.style.fontFamily);
 const MONO = font("500", plexMono.style.fontFamily);
 const STICKER = font("700", corben.style.fontFamily);
+const ROMAN = font("400", cinzel.style.fontFamily);
+const KANA = font("400", yuseiMagic.style.fontFamily);
 
 const s = styles as Record<string, string>;
 const cx = (...names: string[]) => names.map((n) => s[n] ?? n).join(" ");
@@ -76,6 +78,66 @@ const STICKER_WHITE = ring("#ffffff", 0.1);
 
 // P18 INFOBAR：携帯（INFOBAR ZERO の赤）のキーの色。tone＝タイルの色の種類（CSS の .k-red / .k-cream / .k-lilac）
 const INFOBAR_KEYS: ("red" | "cream" | "lilac")[] = ["red", "cream", "lilac", "red", "cream", "lilac", "red", "cream"];
+
+// P19 卵：卵の形と、真ん中のひび（表示範囲 0 0 100 136。下がふくらんだ卵形）
+const EGG_VIEWBOX = "0 0 100 136";
+const EGG_PATH = "M50 1C80 1 99 44 99 82C99 113 77 135 50 135C23 135 1 113 1 82C1 44 20 1 50 1Z";
+// ひびの線（上から下へ、左右にジグザグ）。割れるときは、この線で左右2つに分かれる
+const EGG_CRACK = "50,1 48,8 52,15 49,25 55,33 51,41 53,52 46,58 50,69 47,77 54,86 51,95 52,104 46,112 50,121 48,128 50,135";
+// ひびから枝分かれする細いひび
+const EGG_BRANCHES = ["55,33 61,37 64,35", "46,58 40,62 37,61", "54,86 60,91", "46,112 41,117"];
+
+// 卵の陰影：上から光が当たり、下は暗い（参考映像の卵）
+const eggShade = (id: string) => (
+  <radialGradient id={id} cx="44%" cy="16%" r="92%">
+    <stop offset="0" stopColor="#ffffff" />
+    <stop offset=".3" stopColor="#f1efec" />
+    <stop offset=".55" stopColor="#c8c1bc" />
+    <stop offset=".78" stopColor="#6f5d57" />
+    <stop offset="1" stopColor="#261a18" />
+  </radialGradient>
+);
+
+// 割れる前の、つなぎ目のない1枚の卵（左右の殻を合わせただけだと、境目にうっすら線が見えるため）
+function eggWhole(uid: string) {
+  return (
+    <span className={s.whole}>
+      <svg viewBox={EGG_VIEWBOX} aria-hidden="true">
+        <defs>{eggShade(`shadeW-${uid}`)}</defs>
+        <path d={EGG_PATH} fill={`url(#shadeW-${uid})`} />
+      </svg>
+    </span>
+  );
+}
+
+// 割れた殻の片側（side：L＝左／R＝右）。外側の陰影＋割れたあとに見える内側の白さと、割れ口の縁
+function eggShell(uid: string, side: "L" | "R") {
+  const id = (name: string) => `${name}${side}-${uid}`;
+  const edge = side === "L" ? "-1" : "101";
+  return (
+    <span className={cx("shell", side === "L" ? "shellL" : "shellR")}>
+      <svg viewBox={EGG_VIEWBOX} aria-hidden="true">
+        <defs>
+          {/* 片側だけを切り抜く形（ひびの線で分ける） */}
+          <clipPath id={id("half")}>
+            <polygon points={`${edge},-1 50,-1 ${EGG_CRACK} 49,137 ${edge},137`} />
+          </clipPath>
+          {eggShade(id("shade"))}
+          {/* 内側：割れ口に近いほど白く見える */}
+          <linearGradient id={id("in")} gradientUnits="userSpaceOnUse" x1={side === "L" ? 54 : 46} x2={side === "L" ? 18 : 82} y1="0" y2="0">
+            <stop offset="0" stopColor="#fffaf0" stopOpacity=".95" />
+            <stop offset="1" stopColor="#fffaf0" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <g clipPath={`url(#${id("half")})`}>
+          <path d={EGG_PATH} fill={`url(#${id("shade")})`} />
+          <path className={s.inner} d={EGG_PATH} fill={`url(#${id("in")})`} />
+          <polyline className={s.rim} points={EGG_CRACK} fill="none" stroke="#fffaf0" strokeWidth="3" strokeLinejoin="round" />
+        </g>
+      </svg>
+    </span>
+  );
+}
 
 // SVG の文字の大きさを測って、表示枠をぴったりに合わせる
 function fitSvg(svg: SVGSVGElement) {
@@ -297,6 +359,44 @@ export const LOGO_PATTERNS: LogoPattern[] = [
             <span className={s.fillText}>{letters("Nowledge")}</span>
           </span>
         </span>
+      </div>
+    ),
+  },
+  {
+    // P19 卵（ドラマのオープニング映像とタイトルロゴを参考）：黒い台の上の白い卵の真ん中に、上から少しずつひびが入り、
+    // ぱかっと2つに割れて黄身が出る → 黄身の光の中から、細い大文字の「NOWLEDGƎ」（最後の E は左右反転）と赤い「ナレッジ」が現れる（約2.4秒）
+    id: "p19", name: "卵", className: cx("p19"), fonts: [ROMAN, KANA],
+    render: ({ uid }) => (
+      <div className={s.scene}>
+        <span className={s.floor} />
+        <span className={s.glow} />
+        {/* 卵（最終形では見えない）。奥から「黄身」「左の殻」「右の殻」「割れる前の卵」「ひび」の順に重ねる */}
+        <div className={s.egg} aria-hidden="true">
+          <span className={s.yolk} />
+          {eggShell(uid, "L")}
+          {eggShell(uid, "R")}
+          {eggWhole(uid)}
+          <span className={s.crack}>
+            <svg viewBox={EGG_VIEWBOX} aria-hidden="true">
+              {/* 割れる直前、ひびのすき間から黄身の光がもれる */}
+              <polyline className={s.leak} points={EGG_CRACK} fill="none" stroke="#ffc23a" strokeWidth="5" strokeLinejoin="round" />
+              <g fill="none" stroke="#2b211e" strokeLinejoin="round" strokeLinecap="round">
+                <polyline points={EGG_CRACK} strokeWidth="1.7" />
+                {EGG_BRANCHES.map((pts) => <polyline key={pts} points={pts} strokeWidth="1.1" />)}
+              </g>
+            </svg>
+          </span>
+        </div>
+        {/* 最終形：黒い板に、縦長の白い大文字と赤い小さなカタカナ（卵より手前に重ねる） */}
+        <div className={s.title}>
+          <span className={s.word} data-fit=".9">
+            <span className={s.tall}>
+              <span className={s.g}>NOWLEDG</span>
+              <span className={s.kana}>ナレッジ</span>
+              <span className={cx("g", "rev")}>E</span>
+            </span>
+          </span>
+        </div>
       </div>
     ),
   },
