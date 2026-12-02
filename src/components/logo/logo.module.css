@@ -305,7 +305,8 @@
 @keyframes p18sub { from { opacity: 0; transform: translateY(-0.3em); } }
 
 /* P19 卵（ドラマのオープニング映像とタイトルロゴを参考）
-   黒い台の上の白い卵に上からひびが入り、ぱかっと割れて黄身が出る → 黄身の光の中からロゴが現れる（約2.4秒）
+   黒い台の上の白い卵に、上から少しずつ薄いひびが入る（卵は動かない）
+   → 一瞬で割れて殻が左右に倒れ、黄身と白身がどろっと出る → 割れてすぐ、パッとロゴに切り替わる（約2.3秒）
    最終形は、細かい網目のある黒い板に、縦長の白い大文字「NOWLEDGƎ」と赤い「ナレッジ」 */
 .p19 .scene {
   position: relative; height: calc(var(--W) * 0.25); overflow: hidden;
@@ -336,15 +337,10 @@
   letter-spacing: 0.02em; color: #c8161d; transform: scaleY(0.625);
 }
 
-/* ---- 卵（最終形では見えない） ---- */
+/* ---- 卵が置かれた台・割れる前の卵・割れたあと（最終形では見えない） ---- */
 .p19 .floor {
   position: absolute; left: 0; right: 0; bottom: 0; height: 36%; opacity: 0;
   background: linear-gradient(180deg, rgba(34, 34, 38, 0) 0%, #1e1e21 22%, #141416 100%);
-}
-.p19 .glow {
-  position: absolute; left: 50%; bottom: calc(var(--W) * -0.06); width: calc(var(--W) * 0.44); height: calc(var(--W) * 0.26);
-  margin-left: calc(var(--W) * -0.22); opacity: 0; transform-origin: 50% 70%;
-  background: radial-gradient(closest-side, rgba(255, 198, 70, 0.8), rgba(255, 150, 20, 0.28) 55%, rgba(255, 140, 0, 0));
 }
 .p19 .egg {
   position: absolute; left: 50%; bottom: calc(var(--W) * 0.026);
@@ -356,127 +352,86 @@
   content: ""; position: absolute; left: -12%; right: -12%; bottom: -7%; height: 16%;
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0));
 }
-.p19 .shell, .p19 .whole, .p19 .crack { position: absolute; inset: 0; }
-/* 割れるときの回転の中心（左の殻は左下、右の殻は右下） */
-.p19 .shellL { transform-origin: 16% 97%; }
-.p19 .shellR { transform-origin: 84% 97%; }
-.p19 .inner, .p19 .rim, .p19 .leak { opacity: 0; }
-.p19 .yolk {
-  position: absolute; left: 2%; width: 96%; bottom: -3%; height: 27%; border-radius: 50%; opacity: 0;
-  transform-origin: 50% 100%;
-  background: radial-gradient(ellipse 70% 80% at 42% 28%, #fff7c9 0%, #ffd84a 16%, #f7a800 46%, #cf6d00 78%, #8f4100 100%);
-  box-shadow: 0 0 calc(var(--W) * 0.02) rgba(255, 170, 30, 0.55);
+.p19 .whole, .p19 .crack { position: absolute; inset: 0; }
+/* 割れたあとの場面（殻・白身・黄身）。表示範囲は横480×縦200。
+   参考映像のように割れた瞬間に少し寄って見えるよう、割れる前の卵より1.3倍大きく描く（上下は黒い板からはみ出して切れる） */
+.p19 .broken {
+  position: absolute; left: 50%; bottom: calc(var(--W) * -0.009);
+  width: calc(var(--W) * 0.78); height: calc(var(--W) * 0.325); margin-left: calc(var(--W) * -0.39);
+  opacity: 0;
 }
-/* 黄身のつや */
-.p19 .yolk::after {
-  content: ""; position: absolute; left: 24%; top: 14%; width: 24%; height: 28%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
-}
+.p19 .layer { position: absolute; inset: 0; }
+/* 回転・変形の中心（表示範囲 480×200 の中の位置を % で指定） */
+.p19 .bl { transform-origin: 31% 93%; }   /* 左の殻：床に着いているところ */
+.p19 .br { transform-origin: 69% 93%; }   /* 右の殻：床に着いているところ */
+.p19 .yk { transform-origin: 51% 93%; }   /* 黄身：床に着いているところ */
+.p19 .wt { transform-origin: 50% 93%; }   /* 白身：真ん中から広がる */
+.p19 .drip { transform-origin: 31% 73%; } /* たれる白身：殻のふちから下へ */
 
-/* ---- 動き（全体 2.4秒。% は 2.4秒のうちの位置。1% ≒ 0.024秒） ---- */
-.p19.play .scene { animation: p19fade 2.4s linear backwards; }
-.p19.play .floor { animation: p19floor 2.4s linear backwards; }
-.p19.play .egg { animation: p19egg 2.4s linear backwards; }
-.p19.play .egg::before { animation: p19shadow 2.4s linear backwards; }
-.p19.play .whole { animation: p19whole 2.4s linear backwards; }
-.p19.play .crack { animation: p19crack 2.4s linear backwards; }
-.p19.play .leak { animation: p19leak 2.4s linear backwards; }
-.p19.play .shellL { animation: p19shellL 2.4s linear backwards; }
-.p19.play .shellR { animation: p19shellR 2.4s linear backwards; }
-.p19.play .inner, .p19.play .rim { animation: p19inner 2.4s linear backwards; }
-.p19.play .yolk { animation: p19yolk 2.4s linear backwards; }
-.p19.play .glow { animation: p19glow 2.4s linear backwards; }
-.p19.play .title { animation: p19title 2.4s linear backwards; }
-.p19.play .kana { animation: p19kana 2.4s linear backwards; }
-.p19.play .sub { animation: p19sub 0.4s 2.1s ease-out backwards; }
+/* ---- 動き（全体 2.3秒。1% ≒ 0.023秒）
+   0〜1.6秒：ひびが少しずつ入る ／ 1.62秒：割れる（約0.1秒で殻が倒れる） ／ 2.25秒：パッとロゴに切り替わる ---- */
+.p19.play .scene { animation: p19fade 2.3s linear backwards; }
+.p19.play .floor { animation: p19floor 2.3s linear backwards; }
+.p19.play .egg { animation: p19egg 2.3s linear backwards; }
+.p19.play .crack { animation: p19crack 2.3s linear backwards; }
+.p19.play .broken { animation: p19broken 2.3s linear backwards; }
+.p19.play .bl { animation: p19bl 2.3s linear backwards; }
+.p19.play .br { animation: p19br 2.3s linear backwards; }
+.p19.play .yk { animation: p19yk 2.3s linear backwards; }
+.p19.play .wt { animation: p19wt 2.3s linear backwards; }
+.p19.play .drip { animation: p19drip 2.3s linear backwards; }
+.p19.play .title, .p19.play .sub { animation: p19cut 2.3s linear backwards; }
 
 /* 黒い板が現れる */
 @keyframes p19fade { 0% { opacity: 0; } 6%, 100% { opacity: 1; } }
-/* 卵が置かれた台（ロゴが出るころに消える） */
-@keyframes p19floor { 0%, 62% { opacity: 1; } 84%, 100% { opacity: 0; } }
-/* 卵：ひびが進むたびに小さく揺れる */
+/* 台：ロゴに切り替わる瞬間に消える */
+@keyframes p19floor { 0%, 97.9% { opacity: 1; } 98%, 100% { opacity: 0; } }
+/* 割れる前の卵：割れるまでは動かない。割れる瞬間にわずかにふくらみ、割れた殻と入れ替わる */
 @keyframes p19egg {
-  0% { opacity: 1; transform: rotate(0deg); }
-  27% { transform: rotate(0deg); }
-  29% { transform: rotate(-2deg); }
-  31% { transform: rotate(1.5deg); }
-  33% { transform: rotate(0deg); }
-  42% { transform: rotate(0deg); }
-  44% { transform: rotate(2.5deg); }
-  46% { transform: rotate(-2deg); }
-  48% { transform: rotate(1deg); }
-  50% { transform: rotate(0deg); }
-  99.9% { opacity: 1; }
-  100% { opacity: 0; transform: rotate(0deg); }
+  0%, 69.6% { opacity: 1; transform: scale(1, 1); }
+  70.4% { opacity: 1; transform: scale(1.03, 0.98); }
+  70.5%, 100% { opacity: 0; transform: scale(1.03, 0.98); }
 }
-/* ひび：上から少しずつ下へ伸びる（揺れるたびに進む）→ 割れた瞬間に消える */
+/* ひび：上から下へ、少しずつ伸びる */
 @keyframes p19crack {
-  0%, 9% { opacity: 1; clip-path: inset(0 0 100% 0); }
-  27% { clip-path: inset(0 0 82% 0); }
-  31% { clip-path: inset(0 0 60% 0); }
-  42% { clip-path: inset(0 0 48% 0); }
-  46% { clip-path: inset(0 0 12% 0); }
-  50% { clip-path: inset(0 0 0 0); }
-  50.9% { opacity: 1; clip-path: inset(0 0 0 0); }
-  51%, 100% { opacity: 0; clip-path: inset(0 0 0 0); }
+  0%, 8% { clip-path: inset(0 0 100% 0); animation-timing-function: cubic-bezier(0.35, 0, 0.65, 1); }
+  69%, 100% { clip-path: inset(0 0 0 0); }
 }
-/* 割れる前の卵：割れた瞬間に、左右2つの殻と入れ替わる */
-@keyframes p19whole { 0%, 50.9% { opacity: 1; } 51%, 100% { opacity: 0; } }
-/* 卵の下の影：殻が倒れて消えるころに薄くなる */
-@keyframes p19shadow { 0%, 60% { opacity: 1; } 78%, 100% { opacity: 0; } }
-/* ひびのすき間から、黄身の光がもれる */
-@keyframes p19leak { 0%, 40% { opacity: 0; } 50%, 100% { opacity: 0.85; } }
-/* 殻：ぱかっと左右に倒れる（参考映像の、割れたあとの殻の向き）→ 下へ落ちて消える */
-@keyframes p19shellL {
-  0%, 51% { opacity: 1; transform: translate(0, 0) rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1); }
-  58% { transform: translate(-10%, 3%) rotate(-58deg); }
-  65% { opacity: 1; transform: translate(-14%, 5%) rotate(-64deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
-  77%, 100% { opacity: 0; transform: translate(-34%, 55%) rotate(-82deg); }
+/* 割れたあと：割れた瞬間に現れ、ロゴに切り替わる瞬間に消える */
+@keyframes p19broken { 0%, 70.4% { opacity: 0; } 70.5%, 97.9% { opacity: 1; } 98%, 100% { opacity: 0; } }
+/* 殻：一瞬で左右に倒れ、少し弾んで止まる */
+@keyframes p19bl {
+  0%, 70.5% { transform: translate(6%, -6%) rotate(55deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  75% { transform: translate(0, 0) rotate(-5deg); animation-timing-function: ease-in-out; }
+  78% { transform: translate(0, 0) rotate(1.5deg); }
+  81%, 100% { transform: translate(0, 0) rotate(0deg); }
 }
-@keyframes p19shellR {
-  0%, 51% { opacity: 1; transform: translate(0, 0) rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1); }
-  58% { transform: translate(10%, 3%) rotate(50deg); }
-  65% { opacity: 1; transform: translate(14%, 5%) rotate(56deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
-  77%, 100% { opacity: 0; transform: translate(34%, 55%) rotate(78deg); }
+@keyframes p19br {
+  0%, 70.5% { transform: translate(-6%, -4%) rotate(-40deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  75% { transform: translate(0, 0) rotate(4deg); animation-timing-function: ease-in-out; }
+  78% { transform: translate(0, 0) rotate(-1deg); }
+  81%, 100% { transform: translate(0, 0) rotate(0deg); }
 }
-/* 割れたあとに見える、殻の内側と割れ口の縁 */
-@keyframes p19inner { 0%, 51% { opacity: 0; } 56%, 100% { opacity: 1; } }
-/* 黄身：割れると同時にぷるんと出る → 光って溶ける */
-@keyframes p19yolk {
-  0%, 51% { opacity: 0; transform: scale(0.5, 0.3); filter: brightness(1); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
-  56% { opacity: 1; transform: scale(1.1, 0.85); }
-  60% { transform: scale(0.95, 1.1); }
-  64% { transform: scale(1, 1); filter: brightness(1); }
-  71% { opacity: 1; transform: scale(1.05, 1.05); filter: brightness(1.25); animation-timing-function: ease-in; }
-  82%, 100% { opacity: 0; transform: scale(1.7, 0.4); filter: brightness(1.8); }
+/* 黄身：殻から落ちて、どろっとつぶれ、ぷるんと揺れて落ち着く */
+@keyframes p19yk {
+  0%, 70.5% { transform: translateY(-14%) scale(0.55, 1.4); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  73% { transform: translateY(0) scale(1.18, 0.78); animation-timing-function: ease-out; }
+  77% { transform: translateY(0) scale(0.94, 1.08); }
+  81% { transform: translateY(0) scale(1.04, 0.96); }
+  85%, 100% { transform: translateY(0) scale(1, 1); }
 }
-/* 黄身の光が左右に広がり、その中からロゴが出る */
-@keyframes p19glow {
-  0%, 52% { opacity: 0; transform: scale(0.3, 0.3); }
-  62% { opacity: 0.9; transform: scale(1, 1); }
-  76% { opacity: 0.75; transform: scale(3.2, 1.3); }
-  100% { opacity: 0; transform: scale(4, 1.2); }
+/* 白身：黄身のまわりに、ゆっくり広がる */
+@keyframes p19wt {
+  0%, 70.5% { opacity: 0.4; transform: scale(0.3, 0.5); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  86%, 100% { opacity: 1; transform: scale(1, 1); }
 }
-/* ロゴ：黄身のあたりから少しせり上がりながら、中央から左右へ広がって現れる。金色の光をまとって出て、白に落ち着く */
-@keyframes p19title {
-  0%, 63% {
-    opacity: 0; clip-path: inset(0 50% 0 50%); transform: translateY(12%);
-    filter: drop-shadow(0 0 calc(var(--W) * 0.012) rgba(255, 190, 60, 0.95)) brightness(1.25);
-    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  65% { opacity: 1; }
-  84% { clip-path: inset(0 0 0 0); transform: translateY(0); }
-  100% {
-    opacity: 1; clip-path: inset(0 0 0 0); transform: translateY(0);
-    filter: drop-shadow(0 0 0 rgba(255, 190, 60, 0)) brightness(1);
-  }
+/* 殻のふちから、白身がとろりとたれる */
+@keyframes p19drip {
+  0%, 72% { transform: scaleY(0); animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1); }
+  90%, 100% { transform: scaleY(1); }
 }
-/* 赤い「ナレッジ」：最後に、はんこのようにぽんと押される */
-@keyframes p19kana {
-  0%, 82% { opacity: 0; scale: 1.8; animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1); }
-  90%, 100% { opacity: 1; scale: 1; }
-}
-@keyframes p19sub { from { opacity: 0; transform: translateY(-0.3em); } }
+/* ロゴと下の説明文：割れてすぐ、パッと切り替わる（途中の変化なし） */
+@keyframes p19cut { 0%, 97.9% { opacity: 0; } 98%, 100% { opacity: 1; } }
 
 /* 動きを減らす設定の人には、動かさずに最終形を表示 */
 @media (prefers-reduced-motion: reduce) {
