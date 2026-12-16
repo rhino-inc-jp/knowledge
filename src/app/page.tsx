@@ -28,6 +28,7 @@ import SwitchBtns from "@/components/atoms/SwitchBtns";
 import Loading from "@/components/atoms/Loader";
 import SearchIcon from "@/components/atoms/SearchIcon";
 import QuickLinks from "@/components/atoms/QuickLinks";
+import PortfolioBanner from "@/components/atoms/PortfolioBanner";
 
 import ArticleList from "@/components/organisms/ArticleList";
 import SearchFilterModal from "@/components/organisms/SearchModal";
@@ -168,6 +169,9 @@ const Home = () => {
           staffMap={staffMap}
         />
       )}
+
+      {/* 年間の制作実績ページへのバナー（検索結果・マイページでは出さない） */}
+      {isUrlResolved && !isSearchMode && !isMypage && <PortfolioBanner />}
 
       {/* 記事一覧（マイページでは年月で分けず「My Page」の見出しでまとめる） */}
       <ArticleList
