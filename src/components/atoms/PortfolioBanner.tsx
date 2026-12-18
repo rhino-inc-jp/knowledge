@@ -29,7 +29,7 @@ const PortfolioBanner = () => (
           src="/banner/portfolio-2026_sp.webp"
           width={1050}
           height={372}
-          alt="2026 Rhino Creative Works　81作品でたどる、1年分の制作実績（別タブで開きます）"
+          alt="2026 Rhino Creative Works　85作品でたどる、1年分の制作実績（別タブで開きます）"
           className="block w-full h-auto min-[900px]:max-h-[min(12.5vw,300px)] min-[900px]:object-cover"
         />
       </picture>
